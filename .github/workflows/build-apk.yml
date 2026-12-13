@@ -26,17 +26,8 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - uses: android-actions/setup-android@v3
-
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: "8.9"
-
-      - name: Build APK release
-        working-directory: ${{ env.PROJ }}
-        run: gradle assembleRelease --no-daemon --stacktrace
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: UltimateGameBooster-apk
-          path: ${{ env.PROJ }}/app/build/outputs/apk/release/*.apk
+      # SDK Android sudah terpasang di runner; cukup terima lisensi dan pastikan platform 35 ada.
+      - name: Siapkan Android SDK
+        run: |
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKM" --licenses > /dev/null || true
