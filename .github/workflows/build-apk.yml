@@ -1,0 +1,42 @@
+name: Build APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Mode HP: bila ada GameBooster.zip di root repo, ekstrak dulu lalu build dari dalamnya.
+      - name: Siapkan proyek
+        run: |
+          if [ -f GameBooster.zip ]; then
+            rm -rf proj && mkdir proj && unzip -q GameBooster.zip -d proj
+            echo "PROJ=proj/UltimateGameBooster" >> "$GITHUB_ENV"
+          else
+            echo "PROJ=." >> "$GITHUB_ENV"
+          fi
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: android-actions/setup-android@v3
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Build APK release
+        working-directory: ${{ env.PROJ }}
+        run: gradle assembleRelease --no-daemon --stacktrace
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: UltimateGameBooster-apk
+          path: ${{ env.PROJ }}/app/build/outputs/apk/release/*.apk
